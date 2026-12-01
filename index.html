@@ -2016,6 +2016,20 @@ const LOG_STATE = {
 };
 const CALL_RES = [['all', '全部结果'], ['0', '成功'], ['46001', '样本不足'], ['40302', '超出空间范围'], ['42901', '超出调用限制']];
 
+const ORG_IP_BASE = {
+  '云帆低空物流科技有限公司': '58.34.102',
+  '长三角低空数据服务有限公司': '61.152.88',
+  '申城无人机科技有限公司': '101.226.7'
+};
+
+function ipOf(c) {
+  const base = ORG_IP_BASE[orgOfCall(c)] || '116.228.13';
+  const src = String(c.id || c.at || '');
+  let h = 7;
+  for (let i = 0; i < src.length; i++) h = (h * 31 + src.charCodeAt(i)) % 9973;
+  return base + '.' + (10 + h % 240);
+}
+
 function logsCard(prefix, rows, opts) {
   const o = opts || {};
   const st = LOG_STATE[prefix];
@@ -2055,13 +2069,13 @@ function logsCard(prefix, rows, opts) {
     </div>
     <div class="card-bd tight" style="padding-top:0">
       ${list.length ? `<table>
-        <thead><tr><th style="width:172px">调用时间</th>${o.showProduct ? '<th style="width:170px">产品</th>' : ''}${o.showCaller ? '<th style="width:190px">调用方</th>' : ''}<th>接口</th><th style="width:210px">请求参数</th><th style="width:110px">结果</th><th style="width:84px" class="right">耗时</th></tr></thead>
+        <thead><tr><th style="width:172px">调用时间</th>${o.showProduct ? '<th style="width:170px">产品</th>' : ''}${o.showCaller ? '<th style="width:190px">调用方</th>' : ''}<th>接口</th><th style="width:150px">IP 地址</th><th style="width:110px">结果</th><th style="width:84px" class="right">耗时</th></tr></thead>
         <tbody>${pageRows.map(c => `<tr>
           <td class="tnum nowrap mini">${esc(c.at)}</td>
           ${o.showProduct ? `<td class="one-line">${esc(productOf(c.productId).name)}</td>` : ''}
           ${o.showCaller ? `<td class="mini nowrap">${esc(orgOfCall(c))}</td>` : ''}
           <td class="mono" style="font-size:11.5px;color:#667085">${esc(c.endpoint)}</td>
-          <td class="one-line mini" title="${esc(c.params)}">${esc(c.params)}</td>
+          <td class="mono mini nowrap" title="${esc(orgOfCall(c))}">${ipOf(c)}</td>
           <td>${resBadge(c)}</td>
           <td class="right tnum">${c.latency}ms</td>
         </tr>`).join('')}</tbody>
