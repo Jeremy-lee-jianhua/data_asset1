@@ -2011,7 +2011,8 @@ function pieChart(items, opts) {
 const LOG_STATE = {
   call: { page: 1, from: '', to: '', res: 'all', kw: '' },
   pv: { page: 1, from: '', to: '', res: 'all', kw: '' },
-  au: { page: 1, from: '', to: '', res: 'all', kw: '' }
+  au: { page: 1, from: '', to: '', res: 'all', kw: '' },
+  all: { page: 1, from: '', to: '', res: 'all', kw: '' }
 };
 const CALL_RES = [['all', '全部结果'], ['0', '成功'], ['46001', '样本不足'], ['40302', '超出空间范围'], ['42901', '超出调用限制']];
 
@@ -4710,6 +4711,17 @@ function pageAudit() {
   </div>
 
   <div class="card" style="margin-bottom:14px">
+    <div class="card-hd" style="border-bottom:0;padding-bottom:0">
+      <div class="seg">
+        <button class="${auditListTab === 'product' ? 'on' : ''}" data-act="auditListTab" data-v="product">数据产品</button>
+        <button class="${auditListTab === 'logs' ? 'on' : ''}" data-act="auditListTab" data-v="logs">调用记录</button>
+      </div>
+      <span class="mini">${auditListTab === 'product' ? '按产品查看调用量与详情' : '全部产品的调用记录明细'}</span>
+    </div>
+  </div>
+
+  ${auditListTab === 'logs' ? logsCard('all', calls, { showCaller: true, showProduct: true }) : `
+  <div class="card" style="margin-bottom:14px">
     <div class="card-bd" style="padding:14px 18px">
       <div class="filter">
         <input class="input" id="akw" placeholder="按产品名称或编号筛选" value="${esc(auditKw)}" style="width:220px">
@@ -4749,11 +4761,12 @@ function pageAudit() {
         <div class="prod-actions"><span class="btn btn-sm">查看详情</span></div>
       </div>
     </div>`;
-  }).join('')}</div>` : `<div class="card">${emptyBox('没有符合条件的产品', '试试调整筛选条件')}</div>`}`;
+  }).join('')}</div>` : `<div class="card">${emptyBox('没有符合条件的产品', '试试调整筛选条件')}</div>`}`}`;
 }
 
 let auditTab = 'overview';
 let auditApi = 'all';
+let auditListTab = 'product';
 
 function apiCount(v) {
   if (Array.isArray(v)) return v.length;
@@ -5487,6 +5500,11 @@ document.addEventListener('click', e => {
     }
     case 'auditTab': auditTab = el.dataset.v; render(); break;
     case 'auditApi': auditApi = el.dataset.v; render(); break;
+    case 'auditListTab': {
+      auditListTab = el.dataset.v;
+      if (auditListTab === 'logs') LOG_STATE.all.page = 1;
+      render(); break;
+    }
     case 'custDetail': openCustomerDetail(el.dataset.id); break;
     case 'cdPage': cdPage = Number(el.dataset.v) || 1; openCustomerDetail(cdOrg); break;
     case 'cdReset': cdProd = 'all'; cdRes = 'all'; cdFrom = ''; cdTo = ''; cdPage = 1; openCustomerDetail(cdOrg); break;
@@ -5731,8 +5749,8 @@ document.addEventListener('change', e => {
     openCustomerDetail(cdOrg);
     return;
   }
-  if (/^(call|pv|au)Kw$/.test(e.target.id)) {
-    const m = e.target.id.match(/^(call|pv|au)Kw$/);
+  if (/^(call|pv|au|all)Kw$/.test(e.target.id)) {
+    const m = e.target.id.match(/^(call|pv|au|all)Kw$/);
     LOG_STATE[m[1]].kw = e.target.value.trim();
     LOG_STATE[m[1]].page = 1;
     render();
@@ -5749,8 +5767,8 @@ document.addEventListener('change', e => {
     syncScope(); return;
   }
   if (e.target.classList && e.target.classList.contains('dscope-child')) { syncScope(); return; }
-  if (/^(call|pv|au)(From|To|Res)$/.test(e.target.id)) {
-    const m = e.target.id.match(/^(call|pv|au)(From|To|Res)$/);
+  if (/^(call|pv|au|all)(From|To|Res)$/.test(e.target.id)) {
+    const m = e.target.id.match(/^(call|pv|au|all)(From|To|Res)$/);
     const st = LOG_STATE[m[1]];
     if (m[2] === 'From') st.from = e.target.value;
     if (m[2] === 'To') st.to = e.target.value;
